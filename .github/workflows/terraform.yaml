@@ -53,8 +53,10 @@ jobs:
         run: terraform fmt -check
 
       - name: Install TFLint
-        run: |
-          curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash
+        uses: terraform-linters/setup-tflint@v4
+
+      - name: Check TFLint Version
+        run: tflint --version
 
       - name: Run TFLint
         working-directory: Terraform/Enviroment/Dev
