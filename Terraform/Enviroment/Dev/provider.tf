@@ -1,13 +1,12 @@
 terraform {
-  required_version = "=5.0.0"
+  required_version = "1.0.0"
   required_providers {
     azurerm = {
-      source  = "hashicorp/azurerm"
-      version = "=5.0.0"
+      source = "hashicorp/azurerm"
+      version = "4.54.0"
     }
   }
 }
-
 provider "azurerm" {
   features {}
   subscription_id = "52dae8f1-4692-461c-8113-1a00e449ef11"
