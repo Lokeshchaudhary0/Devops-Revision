@@ -24,12 +24,6 @@ module "vm" {
 
 }
 
-module "nic" {
-  depends_on = [module.virtual_network]
-  source     = "../../Modules/Network_Interface"
-  nic        = var.nic
-}
-
 module "acr" {
   depends_on = [module.rg]
   source     = "../../Modules/azurerm_acr"
@@ -57,8 +51,8 @@ module "sql_server" {
 }
 module "kv" {
   depends_on = [module.rg]
-  source = "../../Modules/azurerm_key_vault"
-  kv     = var.kv
+  source     = "../../Modules/azurerm_key_vault"
+  kv         = var.kv
 }
 resource "azurerm_role_assignment" "aks_acr_attach" {
   principal_id         = module.aks.aks_principal_id["aks1"]
