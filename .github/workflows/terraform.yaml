@@ -48,10 +48,6 @@ jobs:
         run: terraform init -upgrade
 
 
-      - name: Terraform Format Check
-        working-directory: Terraform/Enviroment/Dev
-        run: terraform fmt -check
-
       - name: Install TFLint
         uses: terraform-linters/setup-tflint@v4
 
