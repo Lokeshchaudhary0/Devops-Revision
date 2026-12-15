@@ -44,12 +44,12 @@ jobs:
           terraform_version: 1.8.5
 
       - name: Terraform Init
-        working-directory: Terraform/Enviroment/Prod
+        working-directory: Terraform/Enviroment/Dev
         run: terraform init -upgrade
 
 
       - name: Terraform Format Check
-        working-directory: Terraform/Enviroment/Prod
+        working-directory: Terraform/Enviroment/Dev
         run: terraform fmt -check
 
       - name: Install TFLint
@@ -57,15 +57,15 @@ jobs:
           curl -s https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash
 
       - name: Run TFLint
-        working-directory: Terraform/Enviroment/Prod
+        working-directory: Terraform/Enviroment/Dev
         run: tflint --init && tflint
 
       - name: Terraform Validate
-        working-directory: Terraform/Enviroment/Prod
+        working-directory: Terraform/Enviroment/Dev
         run: terraform validate
 
       - name: Force Unlock State (if locked)
-        working-directory: Terraform/Enviroment/Prod
+        working-directory: Terraform/Enviroment/Dev
         continue-on-error: true
         run: |
          echo "🔓 Checking for Azure state lock..."
@@ -80,7 +80,7 @@ jobs:
          echo "✅ Unlock check complete."
 
       - name: Terraform Plan
-        working-directory: Terraform/Enviroment/Prod
+        working-directory: Terraform/Enviroment/Dev
         run: terraform plan -out=tfplan
 
       # - name: Terraform Apply
