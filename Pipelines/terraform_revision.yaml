@@ -1,9 +1,7 @@
 name: Terraform PR Pipeline
 
-on:
-  pull_request:
-    branches:
-      - master
+trigger:
+- main
 
 permissions:
   contents: read
