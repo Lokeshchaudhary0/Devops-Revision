@@ -2,33 +2,27 @@ module "rg" {
   source = "../../Modules/azurerm_resource_group"
   rgs    = var.rgs
 }
-# module "subnet" {
-#   depends_on = [module.virtual_network]
-#   source     = "../../Modules/azurerm_subnet"
-#   subnet     = var.subnet
-# }
-# module "virtual_network" {
-#   depends_on = [module.rg]
-#   source     = "../../Modules/azurerm_virtual_network"
-#   vnet       = var.vnet
-# }
-# module "storage_account" {
-#   depends_on      = [module.rg]
-#   source          = "../../Modules/Storage_Account"
-#   loukesh-storage = var.storage
-# }
-# module "vm" {
-#   depends_on = [module.subnet]
-#   source     = "../../Modules/Virtual_Machine"
-#   vms        = var.vms
+module "subnet" {
+  depends_on = [module.virtual_network]
+  source     = "../../Modules/azurerm_subnet"
+  subnet     = var.subnet
+}
+module "virtual_network" {
+  depends_on = [module.rg]
+  source     = "../../Modules/azurerm_virtual_network"
+  vnet       = var.vnet
+}
+module "storage_account" {
+  depends_on      = [module.rg]
+  source          = "../../Modules/Storage_Account"
+  loukesh-storage = var.storage
+}
+module "vm" {
+  depends_on = [module.subnet]
+  source     = "../../Modules/Virtual_Machine"
+  vms        = var.vms
 
-# }
-
-# module "nic" {
-#   depends_on = [module.virtual_network]
-#   source     = "../../Modules/Network_Interface"
-#   nic        = var.nic
-# }
+}
 
 module "acr" {
   depends_on = [module.rg]
@@ -57,8 +51,8 @@ module "sql_server" {
 }
 module "kv" {
   depends_on = [module.rg]
-  source = "../../Modules/azurerm_key_vault"
-  kv     = var.kv
+  source     = "../../Modules/azurerm_key_vault"
+  kv         = var.kv
 }
 resource "azurerm_role_assignment" "aks_acr_attach" {
   principal_id         = module.aks.aks_principal_id["aks1"]
