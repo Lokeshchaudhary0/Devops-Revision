@@ -25,9 +25,10 @@ jobs:
 
     
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
 
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
       - name: Azure Login
         uses: Azure/login@v2.3.0
         with:
@@ -35,8 +36,6 @@ jobs:
           tenant-id: 0133099f-1aef-43e5-aff4-92411da359d0
           subscription-id: 52dae8f1-4692-461c-8113-1a00e449ef11
    
-      - name: Checkout Code
-        uses: actions/checkout@v4
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -45,7 +44,7 @@ jobs:
 
       - name: Terraform Init
         working-directory: Terraform/Enviroment/Dev
-        run: terraform init -upgrade
+        run: terraform init -input=false
 
 
       - name: Install TFLint
@@ -62,24 +61,24 @@ jobs:
         working-directory: Terraform/Enviroment/Dev
         run: terraform validate
 
-      - name: Force Unlock State (if locked)
-        working-directory: Terraform/Enviroment/Dev
-        continue-on-error: true
-        run: |
-         echo "🔓 Checking for Azure state lock..."
-         LOCK_ID=$(terraform show -json 2>/dev/null | jq -r '.lock_id // empty')
-         if [ -z "$LOCK_ID" ]; then
-         echo "✅ No local lock_id found, trying remote unlock directly..."
-         terraform force-unlock -force 1d029f46-758e-2026-1d76-d1b7236d2288 || true
-         else
-         echo "Found local lock id $LOCK_ID, unlocking..."
-         terraform force-unlock -force $LOCK_ID || true
-         fi
-         echo "✅ Unlock check complete."
+      # - name: Force Unlock State (if locked)
+      #   working-directory: Terraform/Enviroment/Dev
+      #   continue-on-error: true
+      #   run: |
+      #    echo "🔓 Checking for Azure state lock..."
+      #    LOCK_ID=$(terraform show -json 2>/dev/null | jq -r '.lock_id // empty')
+      #    if [ -z "$LOCK_ID" ]; then
+      #    echo "✅ No local lock_id found, trying remote unlock directly..."
+      #    terraform force-unlock -force 1d029f46-758e-2026-1d76-d1b7236d2288 || true
+      #    else
+      #    echo "Found local lock id $LOCK_ID, unlocking..."
+      #    terraform force-unlock -force $LOCK_ID || true
+      #    fi
+      #    echo "✅ Unlock check complete."
 
       - name: Terraform Plan
         working-directory: Terraform/Enviroment/Dev
-        run: terraform plan -out=tfplan
+        run: terraform plan -input=false -lock-timeout=5m -out=tfplan
 
       # - name: Terraform Apply
       #   if: github.ref == 'refs/heads/main' && github.event_name == 'push'
