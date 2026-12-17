@@ -12,11 +12,11 @@ module "rg" {
 #   source     = "../../Modules/azurerm_virtual_network"
 #   vnet       = var.vnet
 # }
-module "storage_account" {
-  depends_on      = [module.rg]
-  source          = "../../Modules/Storage_Account"
-  loukesh-storage = var.storage
-}
+# module "storage_account" {
+#   depends_on      = [module.rg]
+#   source          = "../../Modules/Storage_Account"
+#   loukesh-storage = var.storage
+# }
 # module "vm" {
 #   depends_on = [module.subnet]
 #   source     = "../../Modules/Virtual_Machine"
@@ -49,11 +49,11 @@ module "sql_server" {
   sql_server = var.sql_server
 
 }
-module "kv" {
-  depends_on = [module.rg]
-  source     = "../../Modules/azurerm_key_vault"
-  kv         = var.kv
-}
+# module "kv" {
+#   depends_on = [module.rg]
+#   source     = "../../Modules/azurerm_key_vault"
+#   kv         = var.kv
+# }
 resource "azurerm_role_assignment" "aks_acr_attach" {
   principal_id         = module.aks.aks_principal_id["aks1"]
   role_definition_name = "AcrPull"

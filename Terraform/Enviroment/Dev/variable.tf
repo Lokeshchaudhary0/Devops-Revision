@@ -10,9 +10,9 @@ variable "rgs" {
 #   type = map(any)
 # }
 
-variable "storage" {
-  type = map(any)
-}
+# variable "storage" {
+#   type = map(any)
+# }
 
 # variable "vms" {
 #   type = map(any)
@@ -34,6 +34,6 @@ variable "db_server" {
   type = map(any)
 }
 
-variable "kv" {
-  type = map(any)
-}
+# variable "kv" {
+#   type = map(any)
+# }
