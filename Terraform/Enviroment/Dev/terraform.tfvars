@@ -29,14 +29,14 @@ rgs = {
 #   }
 
 # }
-storage = {
-  stoarge1 = {
-    name                     = "staoragebeta"
-    location                 = "centralindia"
-    resource_group_name      = "rg-loukesh"
-    account_replication_type = "LRS"
-  }
-}
+# storage = {
+#   stoarge1 = {
+#     name                     = "staoragebeta"
+#     location                 = "centralindia"
+#     resource_group_name      = "rg-loukesh"
+#     account_replication_type = "LRS"
+#   }
+# }
 # vms = {
 #   vm1 = {
 #     subnet_name          = "frontend-subnet"
@@ -118,11 +118,11 @@ db_server = {
   }
 }
 
-kv = {
-  kv1 = {
-    name                = "loukeshkeyvault1234"
-    location            = "centralindia"
-    resource_group_name = "rg-loukesh"
-    sku_name            = "standard"
-  }
-}
+# kv = {
+#   kv1 = {
+#     name                = "loukeshkeyvault1234"
+#     location            = "centralindia"
+#     resource_group_name = "rg-loukesh"
+#     sku_name            = "standard"
+#   }
+# }
