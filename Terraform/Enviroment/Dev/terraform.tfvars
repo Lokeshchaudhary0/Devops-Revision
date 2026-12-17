@@ -77,6 +77,7 @@ aks = {
     name                = "azure-aks"
     resource_group_name = "rg-loukesh"
     location            = "centralindia"
+    oidc_issuer_enabled = true
     default_node_pool = {
       name       = "default"
       node_count = 1

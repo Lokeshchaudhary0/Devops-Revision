@@ -5,6 +5,7 @@ resource "azurerm_kubernetes_cluster" "aks" {
   location            = each.value.location
   resource_group_name = each.value.resource_group_name
   dns_prefix          = each.value.name  # or provide a separate dns_prefix if needed
+  oidc_issuer_enabled = each.value.oidc_issuer_enabled
 
   default_node_pool {
     name       = each.value.default_node_pool.name
