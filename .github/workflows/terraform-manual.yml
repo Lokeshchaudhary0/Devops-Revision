@@ -1,0 +1,159 @@
+name: Terraform Manual Operations
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Terraform operation"
+        required: true
+        type: choice
+        options:
+          - deploy
+          - destroy
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-dev-operations
+  cancel-in-progress: false
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: 18f06224-72a9-43aa-9aa5-a62a7f166499
+  ARM_TENANT_ID: 0133099f-1aef-43e5-aff4-92411da359d0
+  ARM_SUBSCRIPTION_ID: 52dae8f1-4692-461c-8113-1a00e449ef11
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  plan:
+    name: Plan
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Azure login
+        uses: azure/login@v2.3.0
+        with:
+          client-id: ${{ env.ARM_CLIENT_ID }}
+          tenant-id: ${{ env.ARM_TENANT_ID }}
+          subscription-id: ${{ env.ARM_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.8.5
+          terraform_wrapper: false
+
+      - name: Terraform init
+        working-directory: Terraform/Enviroment/Dev
+        run: terraform init -input=false -lockfile=readonly
+
+      - name: Terraform plan
+        working-directory: Terraform/Enviroment/Dev
+        env:
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          if [ "$OPERATION" = "destroy" ]; then
+            terraform plan -destroy -input=false -lock-timeout=5m -out=tfplan
+          elif [ "$OPERATION" = "deploy" ]; then
+            terraform plan -input=false -lock-timeout=5m -out=tfplan
+          else
+            echo "Invalid operation"
+            exit 1
+          fi
+
+      - name: Encrypt plan and working directory
+        env:
+          PLAN_KEY: ${{ secrets.TF_PLAN_ENCRYPTION_KEY }}
+        run: |
+          test -n "$PLAN_KEY"
+
+          printf '%s' "$GITHUB_WORKSPACE" \
+            > Terraform/Enviroment/Dev/.planned-workspace
+
+          tar -czf "$RUNNER_TEMP/terraform-workdir.tar.gz" \
+            -C "$GITHUB_WORKSPACE" Terraform
+
+          printf '%s' "$PLAN_KEY" | gpg \
+            --batch --yes \
+            --pinentry-mode loopback \
+            --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 \
+            --output "$RUNNER_TEMP/terraform-workdir.tar.gz.gpg" \
+            "$RUNNER_TEMP/terraform-workdir.tar.gz"
+
+          rm -f "$RUNNER_TEMP/terraform-workdir.tar.gz"
+
+      - name: Upload encrypted plan
+        uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-terraform-plan
+          path: ${{ runner.temp }}/terraform-workdir.tar.gz.gpg
+          retention-days: 1
+          if-no-files-found: error
+
+  apply:
+    name: Apply reviewed plan
+    needs: plan
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+
+    environment:
+      name: terraform-dev
+
+    steps:
+      - name: Checkout same commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Azure login
+        uses: azure/login@v2.3.0
+        with:
+          client-id: ${{ env.ARM_CLIENT_ID }}
+          tenant-id: ${{ env.ARM_TENANT_ID }}
+          subscription-id: ${{ env.ARM_SUBSCRIPTION_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.8.5
+          terraform_wrapper: false
+
+      - name: Download encrypted plan
+        uses: actions/download-artifact@v4
+        with:
+          name: encrypted-terraform-plan
+          path: ${{ runner.temp }}
+
+      - name: Decrypt and restore working directory
+        env:
+          PLAN_KEY: ${{ secrets.TF_PLAN_ENCRYPTION_KEY }}
+        run: |
+          test -n "$PLAN_KEY"
+
+          printf '%s' "$PLAN_KEY" | gpg \
+            --batch --yes \
+            --pinentry-mode loopback \
+            --passphrase-fd 0 \
+            --output "$RUNNER_TEMP/terraform-workdir.tar.gz" \
+            --decrypt "$RUNNER_TEMP/terraform-workdir.tar.gz.gpg"
+
+          tar -xzf "$RUNNER_TEMP/terraform-workdir.tar.gz" \
+            -C "$GITHUB_WORKSPACE"
+
+          rm -f "$RUNNER_TEMP/terraform-workdir.tar.gz"
+
+          test "$(cat Terraform/Enviroment/Dev/.planned-workspace)" \
+            = "$GITHUB_WORKSPACE"
+
+      - name: Apply saved plan
+        working-directory: Terraform/Enviroment/Dev
+        run: terraform apply -input=false -lock-timeout=5m tfplan
